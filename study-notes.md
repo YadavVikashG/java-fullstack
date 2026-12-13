@@ -445,6 +445,559 @@ builder.append("Java").append(" ").append("Strings");
 - `StringBuilder` is mutable, so repeated appends change one buffer.
 - This avoids creating many intermediate immutable String objects during repeated concatenation.
 
+## Day 9 example: line-by-line explanation
+
+File: `examples/day-009/Day9.java`
+
+```java
+static ScoreSummary analyzeScores(int[] scores) {
+    validateScores(scores);
+    int total = calculateTotal(scores);
+    int minimum = findMinimum(scores);
+    int maximum = findMaximum(scores);
+    ...
+}
+```
+- Decomposes the analyzer into small methods with one responsibility each.
+- `analyzeScores` coordinates the steps, while helper methods perform validation and calculations.
+- Small methods are easier to test and to inspect with a debugger.
+
+```java
+for (int index = 0; index < scores.length; index++) {
+    if (scores[index] < 0 || scores[index] > 100) {
+        throw new IllegalArgumentException(
+            "Score at index " + index + " must be between 0 and 100.");
+    }
+}
+```
+- Checks every array index before calculations begin.
+- The error includes the failing index, which makes the symptom easier to reproduce and diagnose.
+- `||` checks both invalid boundaries.
+
+```java
+int total = 0;
+for (int score : scores) {
+    total += score;
+}
+return total;
+```
+- Uses an enhanced `for` loop because the score index is not needed.
+- The method has a clear input/output contract: an array goes in, a sum comes out.
+
+```java
+for (int index = 0; index < values.length; index++) {
+    if (values[index] == target) {
+        return index;
+    }
+}
+return -1;
+```
+- Checks values from left to right and returns immediately on the first match.
+- `-1` is a clear not-found result because array indices cannot be negative.
+- Linear search takes O(n) time in the worst case and O(1) extra space.
+
+## Day 10 example: line-by-line explanation
+
+File: `examples/day-010/Day10.java`
+
+```java
+if (!scanner.hasNextInt()) {
+    System.out.println("Error: score count must be a whole number.");
+    scanner.close();
+    return;
+}
+```
+- Checks the input type before reading the score count.
+- It reports a clear error and exits instead of allowing a scanner mismatch exception.
+
+```java
+int[] scores = readScores(scanner, count);
+scanner.close();
+
+if (scores == null) {
+    return;
+}
+```
+- Reads all scores into a fixed-size array.
+- `null` is used as a clear failure signal when one score is invalid.
+- The program stops before calculating a summary for invalid input.
+
+```java
+int total = 0;
+int minimum = scores[0];
+int maximum = scores[0];
+
+for (int index = 0; index < scores.length; index++) {
+    int score = scores[index];
+    total += score;
+    if (score < minimum) {
+        minimum = score;
+    }
+    if (score > maximum) {
+        maximum = score;
+    }
+}
+```
+- Finds the total, minimum, and maximum in one array traversal.
+- Each element is read once, so the algorithm uses O(n) time.
+- It uses O(1) extra space because only a few variables are needed.
+
+```java
+double average = (double) total / scores.length;
+char grade = gradeForAverage(average);
+```
+- Converts the integer total to a decimal before division.
+- Passes the average to a focused grade method with clear input/output behavior.
+
+```java
+static char gradeForAverage(double average) {
+    if (average >= 90) {
+        return 'A';
+    } else if (average >= 80) {
+        return 'B';
+    } ...
+}
+```
+- Checks grade boundaries from highest to lowest.
+- The first matching branch returns immediately, so the branches do not overlap.
+
+## Day 11 example: line-by-line explanation
+
+File: `examples/day-011/Day11.java`
+
+```java
+Book firstBook = new Book(...);
+Book secondBook = new Book(...);
+```
+- `Book` is the class blueprint, while `firstBook` and `secondBook` are two distinct object instances.
+- `new` allocates an object and calls the `Book` constructor.
+- Each object stores its own title, author, ISBN, and availability.
+
+```java
+private final String title;
+private final String author;
+private final String isbn;
+private boolean available;
+```
+- Fields store state belonging to each `Book` instance.
+- `private` limits direct access to the class.
+- `final` prevents the title, author, and ISBN from changing after construction.
+
+```java
+Book(String title, String author, String isbn, boolean available) {
+    this.title = title;
+    this.author = author;
+    this.isbn = isbn;
+    this.available = available;
+}
+```
+- A constructor initializes a newly created object.
+- `this.title` means the field on the current object.
+- The unqualified `title` means the constructor parameter.
+
+```java
+void borrow() {
+    if (!available) {
+        throw new IllegalStateException("Book is already borrowed.");
+    }
+    available = false;
+}
+```
+- An instance method operates on the current object's state.
+- Borrowing one book changes only that object's `available` field.
+- The method rejects an invalid second borrow with an exception.
+
+```java
+for (int value : values) {
+    if (value == target) {
+        count++;
+    }
+}
+```
+- Scans every array value and compares it with the target.
+- It counts matching occurrences and returns zero when no value matches.
+- The scan takes O(n) time and O(1) extra space.
+
+## Day 12 example: line-by-line explanation
+
+File: `examples/day-012/Day12.java`
+
+```java
+private final String memberId;
+private String name;
+```
+- Private fields hide direct state access from other classes.
+- `memberId` is final because the member's ID should not change after construction.
+- `name` is mutable, but changes must pass through a validated method.
+
+```java
+if (!isValidMemberId(memberId)) {
+    throw new IllegalArgumentException(...);
+}
+if (!isValidName(name)) {
+    throw new IllegalArgumentException(...);
+}
+```
+- Validates constructor arguments before assigning state.
+- This preserves the object's invariants from the moment it is created.
+- Invalid data cannot enter through the public construction path.
+
+```java
+void rename(String newName) {
+    if (!isValidName(newName)) {
+        throw new IllegalArgumentException(...);
+    }
+    name = newName;
+}
+```
+- Exposes an intentional operation instead of a generic setter.
+- It validates the new value before changing state.
+- The method protects the invariant that a member name cannot be blank.
+
+```java
+int nextNonzero = 0;
+for (int index = 0; index < values.length; index++) {
+    if (values[index] != 0) {
+        int temporary = values[nextNonzero];
+        values[nextNonzero] = values[index];
+        values[index] = temporary;
+        nextNonzero++;
+    }
+}
+```
+- Uses `nextNonzero` as the destination for the next nonzero value.
+- It swaps each nonzero into its final relative position.
+- The array is modified in place with O(n) time and O(1) extra space.
+
+## Day 13 example: line-by-line explanation
+
+File: `examples/day-013/Day13.java`
+
+```java
+static final class Loan {
+    private final String memberId;
+    private final String bookIsbn;
+    private final LocalDate checkoutDate;
+    private final LocalDate dueDate;
+}
+```
+- `final` fields can be assigned only during construction.
+- The class has no setter methods, so its state cannot change after construction.
+- `LocalDate` is immutable, so its date values cannot be changed in place.
+
+```java
+if (checkoutDate == null) {
+    throw new IllegalArgumentException("Checkout date must not be null.");
+}
+if (loanDays < 1) {
+    throw new IllegalArgumentException("Loan days must be at least one.");
+}
+```
+- Validates required values before assigning state.
+- A loan cannot exist without a checkout date or with a non-positive loan length.
+- Constructor validation ensures every created loan satisfies the same invariants.
+
+```java
+this.checkoutDate = checkoutDate;
+this.dueDate = checkoutDate.plusDays(loanDays);
+```
+- Stores the checkout date and calculates the due date once.
+- `plusDays` returns a new `LocalDate`, leaving the original date unchanged.
+
+```java
+while (firstIndex < first.length && secondIndex < second.length) {
+    if (first[firstIndex] <= second[secondIndex]) {
+        merged[mergedIndex] = first[firstIndex];
+        firstIndex++;
+    } else {
+        merged[mergedIndex] = second[secondIndex];
+        secondIndex++;
+    }
+    mergedIndex++;
+}
+```
+- Compares the next values from both sorted arrays.
+- It copies the smaller value, advances one pointer, and writes the result.
+- The remaining values are copied by separate loops.
+- The merge takes O(n + m) time and O(n + m) extra space for the result.
+
+## Day 14 example: line-by-line explanation
+
+File: `examples/day-014/Day14.java`
+
+```java
+static final class Library {
+    private final Book[] books = new Book[10];
+    private final Member[] members = new Member[10];
+}
+```
+- `Library` is composed of `Book` and `Member` objects.
+- The library owns collections of those objects, but each object keeps its own focused state and behavior.
+- Composition models a has-a relationship without using inheritance.
+
+```java
+Loan checkout(String memberId, String isbn, LocalDate checkoutDate, int loanDays) {
+    Member member = findMember(memberId);
+    Book book = findBook(isbn);
+    ...
+    book.markBorrowed();
+    return new Loan(...);
+}
+```
+- Coordinates the checkout request across multiple objects.
+- The library finds the member and book, then asks the book to change its own state.
+- The library creates a `Loan` only after the required objects are found and the book is available.
+- This keeps lookup and coordination in the library while availability remains the book's responsibility.
+
+```java
+int uniqueLength = 1;
+for (int index = 1; index < values.length; index++) {
+    if (values[index] != values[uniqueLength - 1]) {
+        values[uniqueLength] = values[index];
+        uniqueLength++;
+    }
+}
+return uniqueLength;
+```
+- Uses the first value as the initial unique value.
+- Copies only values that differ from the last unique value.
+- The array is modified in place and the returned length defines the logical array size.
+- The algorithm takes O(n) time and O(1) extra space.
+
+## Day 15 example: line-by-line explanation
+
+File: `examples/day-015/Day15.java`
+
+```java
+Notification email = new EmailNotification(...);
+Notification sms = new SmsNotification(...);
+sendNotification(email, "...");
+sendNotification(sms, "...");
+```
+- Both objects are stored through the shared `Notification` interface.
+- The caller depends only on the `send` operation, not on either implementation.
+- Each call uses dynamic dispatch to run the implementation selected at runtime.
+
+```java
+interface Notification {
+    void send(String message);
+}
+```
+- Defines a focused contract for interchangeable notification implementations.
+- An interface keeps unrelated types from being forced into an inheritance hierarchy.
+
+```java
+static abstract class BaseNotification implements Notification {
+    ...
+    protected abstract String getChannel();
+}
+
+static final class EmailNotification extends BaseNotification {
+    EmailNotification(String address) {
+        super(address);
+    }
+}
+```
+- Uses an abstract base to share validation and output behavior across related notification types.
+- `extends` creates an inheritance relationship, and `super(address)` calls the base constructor.
+- Subclasses override `getChannel` to provide their own runtime behavior.
+
+```java
+@Override
+public void send(String message) {
+    ...
+}
+```
+- `@Override` documents that the method implements the interface contract.
+- The compiler checks that the method signature matches the interface.
+- Email and SMS provide different behavior for the same operation.
+
+```java
+long expectedSum = (long) maximum * (maximum + 1) / 2;
+long actualSum = 0;
+...
+return (int) (expectedSum - actualSum);
+```
+- Calculates the sum of the full range and subtracts the sum of present values.
+- The remaining difference is the missing number.
+- It uses O(n) time and O(1) extra space but can overflow an `int`, so the calculation uses `long`.
+
+```java
+int missing = maximum;
+for (int index = 1; index < maximum; index++) {
+    missing ^= index;
+}
+for (int value : values) {
+    missing ^= value;
+}
+return missing;
+```
+- XORs every number in the full range, then XORs every present value.
+- Matching values cancel because `x ^ x == 0`, leaving only the missing number.
+- It uses O(n) time and O(1) extra space with no sum overflow risk.
+
+## Day 16 example: line-by-line explanation
+
+File: `examples/day-016/Day16.java`
+
+```java
+interface BookRepository {
+    void save(Book book);
+    Book findByIsbn(String isbn);
+    boolean removeByIsbn(String isbn);
+}
+```
+- Defines the behavior required from a book repository.
+- The interface does not prescribe whether storage is memory, a file, or a database.
+- The library can depend on this contract instead of a concrete storage class.
+
+```java
+static final class Library {
+    private final BookRepository repository;
+
+    Library(BookRepository repository) {
+        this.repository = repository;
+    }
+}
+```
+- Injects a `BookRepository` implementation through the constructor.
+- The library can use any implementation that honors the interface.
+- Swapping implementations does not require changing the library's calling code.
+
+```java
+default boolean contains(String isbn) {
+    return findByIsbn(isbn) != null;
+}
+```
+- Adds a default method implemented in the interface.
+- It uses the required `findByIsbn` operation, so implementations do not need separate contains code.
+
+```java
+int[] frequencies = new int[26];
+for (int index = 0; index < first.length(); index++) {
+    frequencies[Character.toLowerCase(first.charAt(index)) - 'a']++;
+    frequencies[Character.toLowerCase(second.charAt(index)) - 'a']--;
+}
+```
+- Uses an array of 26 counts for lowercase English letters.
+- It increments one string's frequency and decrements the other's frequency.
+- All frequencies must be zero for the strings to be anagrams.
+- This approach takes O(n) time and O(1) extra space for a fixed alphabet.
+
+## Day 17 example: line-by-line explanation
+
+File: `examples/day-017/Day17.java`
+
+```java
+enum LoanStatus {
+    ACTIVE,
+    OVERDUE,
+    RETURNED
+}
+```
+- Defines a finite set of named loan states.
+- An enum prevents arbitrary strings such as `"active "` or `"DONE"` from representing state.
+- The compiler can check that switch cases cover every enum value.
+
+```java
+boolean valid = switch (status) {
+    case ACTIVE -> nextStatus == LoanStatus.OVERDUE
+            || nextStatus == LoanStatus.RETURNED;
+    case OVERDUE -> nextStatus == LoanStatus.RETURNED;
+    case RETURNED -> false;
+};
+```
+- Uses a switch expression to return a valid-transition result.
+- Active can become overdue or returned, overdue can become returned, and returned is terminal.
+- An invalid transition throws an exception instead of creating an impossible loan state.
+
+```java
+record SearchResult(String title, String isbn, int matchScore) {
+    SearchResult {
+        ...
+    }
+}
+```
+- Defines a compact immutable data carrier for a search result.
+- A record automatically provides fields, accessors, `equals`, `hashCode`, and `toString`.
+- The compact constructor validates data before the record is created.
+
+```java
+int candidate = values[0];
+int count = 0;
+
+for (int value : values) {
+    if (count == 0) {
+        candidate = value;
+    }
+    if (value == candidate) {
+        count++;
+    } else {
+        count--;
+    }
+}
+```
+- Uses Boyer-Moore voting to find a possible majority candidate.
+- Matching values add to the balance; differing values subtract from it.
+- A majority element remains as the candidate after the scan.
+- The second pass verifies the guarantee because the input may not contain a majority.
+
+## Day 18 example: line-by-line explanation
+
+Files:
+- `examples/day-018/Day18.java`
+- `examples/day-018/domain/Book.java`
+- `examples/day-018/repository/BookRepository.java`
+- `examples/day-018/repository/InMemoryBookRepository.java`
+- `examples/day-018/service/Library.java`
+
+```java
+package day018.domain;
+```
+- Places `Book` in a package named for its domain responsibility.
+- Package names group related types and support Java's visibility rules.
+
+```java
+public interface BookRepository {
+    void save(Book book);
+    Book findByIsbn(String isbn);
+}
+```
+- Defines the repository contract without exposing storage details.
+- The service depends on this interface, not on the in-memory implementation.
+
+```java
+public final class Library {
+    private final BookRepository repository;
+
+    public Library(BookRepository repository) {
+        this.repository = repository;
+    }
+}
+```
+- Keeps repository dependency injection in the service package.
+- The library exposes only the operations needed by callers.
+- A different repository implementation can be supplied without changing the library's public API.
+
+```java
+int normalized = rotations % values.length;
+if (normalized < 0) {
+    normalized += values.length;
+}
+```
+- Converts any rotation count to an equivalent value from 0 through `values.length - 1`.
+- This prevents a large rotation from requiring many moves.
+- It also gives negative rotations a positive equivalent.
+
+```java
+reverse(values, 0, values.length - 1);
+reverse(values, 0, normalized - 1);
+reverse(values, normalized, values.length - 1);
+```
+- Reverses the whole array, then reverses the two sections that form the rotated result.
+- The reversal approach uses O(n) time and O(1) extra space.
+- An extra-array approach also takes O(n) time but uses O(n) additional space.
+
 ## Quick learning habit
 
 After each day, say this out loud:
